@@ -1,0 +1,128 @@
+/* Lembar ujian A4 — dipakai pratinjau, ekspor PDF, dan cetak. Satuan cm/pt agar cocok dengan kertas. */
+.sheet {
+  --ink: #111;
+  --accent: #111;
+  --rule: #111;
+  --fs: 12pt;
+  width: 180mm;               /* lebar isi A4 (210mm − margin 2 × 15mm) */
+  box-sizing: border-box;
+  color: var(--ink);
+  background: #fff;
+  font-size: var(--fs);
+  line-height: 1.45;
+  font-family: "Tinos", "AmiriSQ", "Times New Roman", serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+.sheet.font-sans { font-family: "Arimo", "AmiriSQ", Arial, sans-serif; }
+.sheet *, .sheet *::before, .sheet *::after { box-sizing: border-box; }
+.sheet [dir="rtl"], .sheet .kop-arab { font-family: "Amiri", "AmiriSQ", serif; }
+.sheet .tx { white-space: normal; overflow-wrap: anywhere; }
+.sheet .muted { color: #777; font-style: italic; }
+
+/* ---------- KOP ---------- */
+.kop { display: grid; grid-template-columns: 22mm 1fr 22mm; align-items: center; gap: 3mm; padding-bottom: 2.5mm; border-bottom: 3px double var(--rule); }
+.kop-logo { height: 22mm; display: flex; align-items: center; justify-content: center; }
+.kop-logo img { max-width: 22mm; max-height: 22mm; object-fit: contain; }
+.kop-teks { text-align: center; line-height: 1.25; }
+.kop-instansi { font-size: 0.95em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+.kop-nama { font-size: 1.32em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+.kop-arab { font-size: 1.45em; font-weight: 700; line-height: 1.5; }
+.kop-alamat, .kop-kontak { font-size: 0.8em; }
+.kop.kop-kosong { display: block; border: 0; outline: 0; margin: 0; border-bottom: 3px double #bbb; min-height: 4mm; padding: 0; background: none; }
+.kop-hint { text-align: center; color: #888; font-size: 0.85em; padding: 3mm; font-family: system-ui, sans-serif; }
+.kop-kecil { grid-template-columns: 14mm 1fr 14mm; }
+.kop-kecil .kop-logo, .kop-kecil .kop-logo img { height: 14mm; max-height: 14mm; max-width: 14mm; }
+.kop-kecil .kop-nama { font-size: 1.1em; }
+
+/* ---------- JUDUL & INFO ---------- */
+.judul-ujian { text-align: center; margin: 3.5mm 0 3mm; line-height: 1.3; }
+.ju-1 { font-weight: 700; text-transform: uppercase; font-size: 1.08em; letter-spacing: 0.02em; }
+.ju-2 { font-weight: 700; font-size: 0.95em; }
+.ju-paket { display: inline-block; margin-top: 1.5mm; padding: 0.4mm 3mm; border: 1.2px solid var(--ink); font-weight: 700; font-size: 0.9em; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.info-ujian { width: 100%; border-collapse: collapse; font-size: 0.95em; margin-bottom: 2.5mm; }
+.info-ujian td { padding: 0.6mm 0; vertical-align: top; }
+.info-ujian .ik { width: 31mm; } .info-ujian .ic { width: 4mm; } .info-ujian .iv { width: 55mm; }
+
+.identitas { width: 100%; border-collapse: collapse; margin-bottom: 3mm; font-size: 0.95em; border: 1px solid var(--rule); }
+.identitas td { padding: 1.6mm 2.5mm; border-bottom: 1px solid #999; }
+.identitas tr:last-child td { border-bottom: 0; }
+.identitas .idk { width: 30mm; font-weight: 700; } .identitas .ic { width: 4mm; padding-left: 0; padding-right: 0; }
+.ic { text-align: center; }
+
+.petunjuk { border: 1px solid var(--rule); padding: 2mm 3mm 2mm 3mm; margin-bottom: 3.5mm; font-size: 0.92em; }
+.pet-judul { font-weight: 700; margin-bottom: 0.6mm; }
+.petunjuk ol { margin: 0; padding-left: 6mm; }
+
+/* ---------- BAGIAN & SOAL ---------- */
+.bagian { margin-top: 3mm; }
+.bagian-kepala { margin-bottom: 1.5mm; }
+.bagian-judul { font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+.bagian-pet { font-style: italic; font-size: 0.92em; }
+.daftar { margin: 0; padding-left: 8mm; }
+.daftar > li { margin: 0 0 2.6mm; padding-left: 1mm; }
+.daftar > li::marker { font-weight: 400; }
+.q, .rekap-blok, .kop, .identitas, .petunjuk, .kunci-grid { break-inside: avoid; page-break-inside: avoid; }
+.bagian-kepala, .bagian-judul { break-after: avoid; page-break-after: avoid; }
+.skor-tag { font-size: 0.8em; color: #444; margin-left: 1.5mm; white-space: nowrap; }
+
+.opsi { list-style: none; margin: 1mm 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 0.5mm 6mm; }
+.opsi.dua { grid-template-columns: 1fr 1fr; }
+.opsi li { display: flex; gap: 2mm; align-items: baseline; }
+.oh { min-width: 5mm; flex: none; }
+.q-pg.rtl { direction: rtl; text-align: right; }
+.q-pg.rtl .opsi li { flex-direction: row; }
+
+.q-bs { display: block; }
+.bs-pilih { float: right; margin-left: 4mm; font-weight: 700; white-space: nowrap; letter-spacing: 0.04em; }
+.daftar-bs > li::after { content: ""; display: table; clear: both; }
+
+.garis { margin-top: 1.5mm; }
+.garis div { height: 7.5mm; border-bottom: 1px dotted #555; }
+
+.jodoh { width: 100%; border-collapse: collapse; margin-top: 1mm; }
+.jodoh td { padding: 1.2mm 1mm; vertical-align: top; }
+.jodoh .jn { width: 8mm; } .jodoh .jk { width: 44%; } .jodoh .jb { width: 13mm; text-align: center; white-space: nowrap; }
+.jodoh .jh { width: 7mm; font-weight: 700; }
+.jodoh tr { break-inside: avoid; page-break-inside: avoid; }
+
+.sheet-kosong { padding: 14mm 6mm; text-align: center; color: #888; border: 1px dashed #bbb; margin-top: 4mm; font-family: system-ui, sans-serif; font-size: 11pt; }
+
+/* ---------- LEMBAR KUNCI ---------- */
+.kunci-grid { display: grid; grid-template-columns: repeat(10, 1fr); border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); margin: 1.5mm 0; }
+.kg { display: flex; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-size: 0.95em; }
+.kg-no { width: 50%; text-align: center; padding: 1mm 0; background: #f0f0f0; border-right: 1px solid #999; }
+.kg-j { width: 50%; text-align: center; padding: 1mm 0; font-weight: 700; }
+.kunci-ket { font-size: 0.88em; font-style: italic; margin-bottom: 1mm; }
+.kunci-list { font-size: 0.9em; padding-left: 8mm; margin: 1mm 0; }
+.kunci-tabel, .rekap { width: 100%; border-collapse: collapse; margin: 1.5mm 0; font-size: 0.95em; }
+.kunci-tabel th, .kunci-tabel td, .rekap th, .rekap td { border: 1px solid var(--rule); padding: 1.3mm 2mm; vertical-align: top; text-align: left; }
+.kunci-tabel th, .rekap th { background: #f0f0f0; }
+.kt-no { width: 10mm; text-align: center !important; } .kt-skor { width: 16mm; text-align: center !important; }
+.rubrik { margin-top: 1mm; font-size: 0.9em; font-style: italic; color: #333; }
+.rekap .r { text-align: center; width: 30mm; }
+.rekap .tot td { font-weight: 700; }
+.pedoman { margin-top: 2mm; padding: 2mm 3mm; border: 1px dashed var(--rule); font-size: 0.95em; }
+
+.wm { margin-top: 6mm; text-align: center; font-size: 7.5pt; color: #888; font-family: "Arimo", Arial, sans-serif; letter-spacing: 0.02em; }
+
+/* ---------- TEMA: MADRASAH ---------- */
+.tema-madrasah { --accent: #0f4d36; --rule: #0f4d36; }
+.tema-madrasah .kop { border-bottom: 0; padding-bottom: 3mm; background:
+  linear-gradient(var(--accent), var(--accent)) left bottom / 100% 2.2px no-repeat,
+  linear-gradient(var(--accent), var(--accent)) left calc(100% - 4px) / 100% 0.8px no-repeat; }
+.tema-madrasah .kop-nama, .tema-madrasah .bagian-judul, .tema-madrasah .ju-1 { color: var(--accent); }
+.tema-madrasah .identitas, .tema-madrasah .petunjuk { border-color: var(--accent); border-radius: 1.5mm; }
+.tema-madrasah .bagian-judul { border-bottom: 1px solid var(--accent); padding-bottom: 0.5mm; margin-bottom: 0.8mm; }
+.tema-madrasah .kg-no, .tema-madrasah .kunci-tabel th, .tema-madrasah .rekap th { background: #e8f1ec; }
+
+/* ---------- TEMA: PONDOK ---------- */
+.tema-pondok { --accent: #3b2a14; --rule: #3b2a14; }
+.tema-pondok .kop { border-bottom: 0; padding: 3mm 3mm 3.5mm; border: 1.6px solid var(--accent); outline: 0.6px solid var(--accent); outline-offset: 1.2mm; margin: 1.3mm; }
+.tema-pondok .kop-arab { font-size: 1.7em; }
+.tema-pondok .judul-ujian { margin-top: 5mm; }
+.tema-pondok .ju-1::before, .tema-pondok .ju-1::after { content: "◆"; font-size: 0.6em; vertical-align: middle; margin: 0 2.5mm; color: var(--accent); }
+.tema-pondok .bagian-judul { display: inline-block; border: 1px solid var(--accent); padding: 0.3mm 3mm; border-radius: 4mm; margin-bottom: 0.8mm; }
+.tema-pondok .petunjuk { border-style: double; border-width: 3px; }
+.tema-pondok .kg-no, .tema-pondok .kunci-tabel th, .tema-pondok .rekap th { background: #f3ede2; }
