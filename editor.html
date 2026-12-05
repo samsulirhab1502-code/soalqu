@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Editor — SoalQu by Ibnul Fadani</title>
+<meta name="description" content="Ketik soal, rapikan jadi PDF ujian siap cetak beserta kunci jawaban.">
+<meta name="theme-color" content="#1f3a68">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/sheet.css">
+</head>
+<body class="app">
+
+<header class="topbar">
+  <a class="brand" href="index.html" title="Halaman depan">
+    <img class="brand-mark" src="assets/img/icon.svg" alt=""><span class="txt">SoalQu</span>
+  </a>
+  <div class="divider hide-mobile"></div>
+  <div class="title">
+    <input id="setTitle" type="text" aria-label="Judul set soal" placeholder="Judul set soal">
+    <span class="save-state" id="saveState">Tersimpan di perangkat</span>
+  </div>
+  <div class="actions">
+    <button class="btn btn-sm" id="btnSets" title="Set soal saya"><svg data-ic="folder"></svg><span class="hide-mobile">Set Saya</span></button>
+    <button class="btn btn-sm hide-mobile" id="btnPaste"><svg data-ic="clipboard"></svg>Tempel cepat</button>
+    <button class="btn btn-sm btn-primary" id="btnExport"><svg data-ic="download"></svg><span>PDF</span></button>
+    <div class="menu" id="moreMenu">
+      <button class="btn btn-sm btn-icon" id="btnMore" aria-label="Menu lainnya"><svg data-ic="dots"></svg></button>
+      <div class="menu-list" role="menu">
+        <button data-act="paste" class="only-mobile"><svg data-ic="clipboard"></svg>Tempel cepat</button>
+        <button data-act="new"><svg data-ic="plus"></svg>Set soal baru</button>
+        <button data-act="dup"><svg data-ic="copy"></svg>Duplikat set ini</button>
+        <hr>
+        <button data-act="import"><svg data-ic="upload"></svg>Impor file .soalqu</button>
+        <button data-act="exportFile"><svg data-ic="file"></svg>Ekspor set ini (.soalqu)</button>
+        <hr>
+        <button data-act="license"><svg data-ic="key"></svg>Lisensi tanpa watermark</button>
+        <button data-act="shop"><svg data-ic="bag"></svg>Produk &amp; dukung</button>
+        <a href="index.html"><svg data-ic="home"></svg>Halaman depan</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="ws" id="ws" data-view="edit">
+  <aside class="panel">
+    <div class="tabs" role="tablist">
+      <button class="on" data-tab="soal">Soal <span class="count" id="countSoal">0</span></button>
+      <button data-tab="kop">Kop &amp; Identitas</button>
+      <button data-tab="tampilan">Tampilan</button>
+    </div>
+
+    <!-- TAB SOAL -->
+    <section class="tabpane on" id="tab-soal">
+      <div class="addbar" id="addbar">
+        <button class="btn btn-sm" data-add="pg">+ Pilihan Ganda</button>
+        <button class="btn btn-sm" data-add="essay">+ Essay</button>
+        <button class="btn btn-sm" data-add="isian">+ Isian</button>
+        <button class="btn btn-sm" data-add="bs">+ Benar-Salah</button>
+        <button class="btn btn-sm" data-add="jodoh">+ Menjodohkan</button>
+      </div>
+      <div class="toolrow">
+        <button class="btn btn-sm btn-ghost" id="btnShuffleQ" title="Acak urutan soal di setiap bagian"><svg data-ic="shuffle"></svg>Acak soal</button>
+        <button class="btn btn-sm btn-ghost" id="btnShuffleO" title="Acak urutan opsi semua soal pilihan ganda"><svg data-ic="shuffle"></svg>Acak opsi</button>
+        <span class="spacer"></span>
+        <span class="summary" id="summary"></span>
+      </div>
+      <div id="qlist"></div>
+      <div class="addbar" id="addbar2" style="margin-top:.4rem"></div>
+    </section>
+
+    <!-- TAB KOP -->
+    <section class="tabpane" id="tab-kop">
+      <div class="pane-title">Kop lembaga <span class="pill">tersimpan untuk semua set</span></div>
+      <div class="logo-row">
+        <div class="logo-box" data-logo="logo"></div>
+        <div class="logo-box" data-logo="logoKanan"></div>
+      </div>
+      <label class="field"><span>Baris atas (yayasan / dinas / kementerian), opsional</span><input type="text" data-kop="instansi" placeholder="Contoh: Yayasan Pendidikan Al-Hikmah"></label>
+      <label class="field"><span>Nama satuan pendidikan</span><input type="text" data-kop="nama" placeholder="Contoh: SD Negeri 1 Sukamaju"></label>
+      <label class="field"><span>Nama dalam huruf Arab (opsional, cocok untuk tema Pondok)</span><input type="text" data-kop="namaArab" dir="rtl" class="arab" placeholder="مثال: معهد ..."></label>
+      <label class="field"><span>Alamat</span><input type="text" data-kop="alamat" placeholder="Jl. ..., Kec. ..., Kab. ..."></label>
+      <div class="row">
+        <label class="field"><span>Kontak (telp / email / web)</span><input type="text" data-kop="kontak"></label>
+        <label class="field"><span>Tahun ajaran</span><input type="text" data-kop="tahunAjaran" placeholder="2026/2027"></label>
+      </div>
+
+      <div class="pane-title">Data ujian (set ini)</div>
+      <div class="row">
+        <label class="field"><span>Mata pelajaran</span><input type="text" data-meta="mapel" placeholder="Contoh: Matematika"></label>
+        <label class="field"><span>Jenis ujian</span><select data-meta="jenis" id="selJenis"></select></label>
+      </div>
+      <label class="field" id="jenisLainWrap" hidden><span>Nama jenis ujian</span><input type="text" data-meta="jenisLain" placeholder="Contoh: Penilaian Harian Bab 3"></label>
+      <div class="row3">
+        <label class="field"><span>Kelas</span><input type="text" data-meta="kelas" placeholder="VII A"></label>
+        <label class="field"><span>Fase</span><input type="text" data-meta="fase" placeholder="Fase D"></label>
+        <label class="field"><span>Semester</span><input type="text" data-meta="semester" placeholder="Semester Ganjil"></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>Hari, tanggal</span><input type="text" data-meta="hariTanggal" placeholder="Senin, 7 Desember 2026"></label>
+        <label class="field"><span>Waktu</span><input type="text" data-meta="waktu" placeholder="90 menit"></label>
+      </div>
+
+      <div class="pane-title">Identitas murid</div>
+      <label class="field"><span>Kolom identitas (pisahkan dengan koma)</span><input type="text" id="inIdentitas" placeholder="Nama, Kelas, No. Absen"></label>
+      <div class="pane-title">Petunjuk umum</div>
+      <label class="field"><span>Satu petunjuk per baris</span><textarea id="inPetunjuk" rows="5"></textarea></label>
+    </section>
+
+    <!-- TAB TAMPILAN -->
+    <section class="tabpane" id="tab-tampilan">
+      <div class="pane-title">Tema lembar</div>
+      <div class="theme-pick" id="themePick">
+        <button data-v="umum"><span class="sw"></span>Sekolah Umum</button>
+        <button data-v="madrasah"><span class="sw"></span>Madrasah</button>
+        <button data-v="pondok"><span class="sw"></span>Pondok</button>
+      </div>
+      <div class="field"><span>Jenis huruf</span><div class="seg" data-seg="font"><button data-v="serif">Serif (mirip Times)</button><button data-v="sans">Sans (mirip Arial)</button></div></div>
+      <label class="field"><span>Ukuran huruf: <b id="lblUkuran">12</b> pt</span><input type="range" min="10" max="14" step="0.5" data-tam="ukuran"></label>
+      <div class="field"><span>Letak opsi pilihan ganda</span><div class="seg" data-seg="kolomPG"><button data-v="auto">Otomatis</button><button data-v="1">1 kolom</button><button data-v="2">2 kolom</button></div></div>
+      <div class="field"><span>Jumlah opsi pilihan ganda</span><div class="seg" data-seg="opsiPG"><button data-v="4">A–D (4 opsi)</button><button data-v="5">A–E (5 opsi)</button></div></div>
+      <p class="hint" style="margin-top:-.4rem">“Otomatis” memakai 2 kolom bila semua opsi pendek. Mengubah jumlah opsi juga menyesuaikan soal yang sudah ada.</p>
+      <label class="field"><span>Baris garis jawaban essay: <b id="lblGaris">4</b></span><input type="range" min="0" max="12" step="1" data-tam="garisEssay"></label>
+      <label class="check" style="margin-bottom:.9rem"><input type="checkbox" data-tam="tampilSkor"> Tampilkan skor tiap soal di lembar soal</label>
+      <label class="field"><span>Pedoman nilai (di lembar kunci)</span><textarea data-tam="pedoman" rows="2"></textarea></label>
+
+      <div class="pane-title">Watermark</div>
+      <div class="license-box" id="licenseBox"></div>
+    </section>
+  </aside>
+
+  <section class="preview">
+    <div class="pv-bar">
+      <div class="seg" id="pvMode"><button class="on" data-v="soal">Lembar soal</button><button data-v="kunci">Kunci jawaban</button></div>
+      <div class="seg" id="pvPaket"><button class="on" data-v="A">Paket A</button><button data-v="B">Paket B</button></div>
+      <span class="spacer"></span>
+      <span class="summary"><b id="pvInfo"></b><span class="hide-mobile"> · garis merah = batas halaman A4</span></span>
+    </div>
+    <div class="pv-scroll" id="pvScroll"><div class="pv-zoom" id="pvZoom"><div class="page" id="pvPage"></div></div></div>
+  </section>
+</main>
+
+<nav class="mobile-tabs">
+  <button class="on" data-view="edit"><svg data-ic="edit"></svg>Edit</button>
+  <button data-view="preview"><svg data-ic="eye"></svg>Pratinjau</button>
+  <button data-view="export"><svg data-ic="download"></svg>PDF</button>
+</nav>
+
+<!-- DIALOG: SET SAYA -->
+<dialog id="dlgSets"><div class="dlg">
+  <div class="dlg-head"><h2>Set soal saya</h2><button class="btn btn-icon btn-ghost" data-close aria-label="Tutup"><svg data-ic="x"></svg></button></div>
+  <div class="dlg-body">
+    <p class="hint" style="margin-top:0">Semua set tersimpan di browser perangkat ini. Rutin ekspor ke file <b>.soalqu</b> sebagai cadangan, apalagi sebelum membersihkan data browser.</p>
+    <div class="setlist" id="setList"></div>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn btn-sm" id="btnImport2"><svg data-ic="upload"></svg>Impor .soalqu</button>
+    <button class="btn btn-sm" id="btnExportSel" disabled><svg data-ic="file"></svg>Ekspor terpilih</button>
+    <span class="spacer"></span>
+    <button class="btn btn-sm btn-primary" id="btnNew2"><svg data-ic="plus"></svg>Set baru</button>
+  </div>
+</div></dialog>
+
+<!-- DIALOG: TEMPEL CEPAT -->
+<dialog id="dlgPaste"><div class="dlg">
+  <div class="dlg-head"><h2>Tempel cepat dari Word</h2><button class="btn btn-icon btn-ghost" data-close aria-label="Tutup"><svg data-ic="x"></svg></button></div>
+  <div class="dlg-body">
+    <p class="hint" style="margin-top:0">Salin soal dari Word atau WhatsApp lalu tempel di sini. Nomor soal <b>1.</b>, opsi <b>a.</b> <b>b.</b> <b>c.</b> <b>d.</b>, tandai kunci dengan <b>*</b> di akhir opsi atau baris <b>Kunci: B</b>.</p>
+    <textarea class="input" id="pasteText" rows="11" dir="auto" placeholder="1. Ibu kota Indonesia adalah ....&#10;a. Bandung&#10;b. Jakarta *&#10;c. Surabaya&#10;d. Medan&#10;&#10;Essay&#10;1. Jelaskan ...&#10;Kunci: ..."></textarea>
+    <div id="pasteSum" class="parse-sum" hidden></div>
+    <div id="pasteList" class="parse-list" hidden></div>
+    <details class="more" style="margin-top:.7rem"><summary>Lihat contoh format lengkap</summary>
+<pre class="format">Pilihan Ganda
+1. Hewan pemakan tumbuhan disebut ....
+a. karnivora
+b. herbivora *
+c. omnivora
+d. insektivora
+
+2. Bahasa Arab dari "buku" adalah ....
+a. قلم
+b. كتاب
+c. باب
+d. مكتب
+Kunci: B
+
+Benar Salah
+1. Air termasuk komponen abiotik.
+Kunci: B
+
+Isian
+1. Tempat hidup makhluk hidup disebut ....
+Kunci: habitat
+
+Menjodohkan
+1. Kambing = Herbivora
+2. Harimau = Karnivora
+
+Essay
+1. Jelaskan pengertian ekosistem!
+Kunci: Ekosistem adalah ...
+Skor: 10</pre>
+      <p class="hint">Judul bagian (Pilihan Ganda, Benar Salah, Isian, Menjodohkan, Essay/Uraian) boleh ada atau tidak. Soal bernomor tanpa opsi akan dianggap essay, atau isian bila ada titik-titik. Angka Arab (١، ٢) dan opsi أ ب ج د juga dikenali.</p>
+    </details>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn btn-sm btn-ghost" data-close>Batal</button>
+    <span class="spacer"></span>
+    <button class="btn btn-sm" id="btnPasteReplace" disabled>Ganti semua soal</button>
+    <button class="btn btn-sm btn-primary" id="btnPasteAdd" disabled>Tambahkan ke set</button>
+  </div>
+</div></dialog>
+
+<!-- DIALOG: EKSPOR PDF -->
+<dialog id="dlgExport"><div class="dlg">
+  <div class="dlg-head"><h2>Unduh PDF</h2><button class="btn btn-icon btn-ghost" data-close aria-label="Tutup"><svg data-ic="x"></svg></button></div>
+  <div class="dlg-body">
+    <div class="optgrid">
+      <div>
+        <div class="label" style="margin-bottom:.4rem">Isi berkas</div>
+        <div class="radio-list" id="exMode">
+          <label><input type="radio" name="exMode" value="soal" checked><span>Soal saja<small>Untuk dibagikan ke murid</small></span></label>
+          <label><input type="radio" name="exMode" value="kunci"><span>Kunci saja<small>Grid jawaban, skor, pedoman nilai</small></span></label>
+          <label><input type="radio" name="exMode" value="keduanya"><span>Soal + kunci<small>Kunci di halaman terpisah</small></span></label>
+        </div>
+      </div>
+      <div>
+        <div class="label" style="margin-bottom:.4rem">Paket</div>
+        <div class="radio-list" id="exVersi">
+          <label><input type="radio" name="exVersi" value="A" checked><span>Satu paket<small>Urutan seperti di editor</small></span></label>
+          <label><input type="radio" name="exVersi" value="AB"><span>Paket A dan B<small>Paket B: urutan soal &amp; opsi diacak, mencegah contek</small></span></label>
+          <label><input type="radio" name="exVersi" value="B"><span>Paket B saja</span></label>
+        </div>
+      </div>
+    </div>
+    <p class="hint" id="exWm" style="margin:.9rem 0 0"></p>
+    <div class="progress" id="exProg"><i></i></div>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn btn-sm" id="btnPrint" title="Hasil vektor paling tajam. Pilih 'Simpan sebagai PDF' di jendela cetak."><svg data-ic="printer"></svg>Cetak / Simpan via printer</button>
+    <span class="spacer"></span>
+    <button class="btn btn-sm btn-primary" id="btnDoPdf"><svg data-ic="download"></svg>Unduh PDF</button>
+  </div>
+</div></dialog>
+
+<!-- DIALOG: LISENSI -->
+<dialog id="dlgLicense"><div class="dlg">
+  <div class="dlg-head"><h2>Lisensi tanpa watermark</h2><button class="btn btn-icon btn-ghost" data-close aria-label="Tutup"><svg data-ic="x"></svg></button></div>
+  <div class="dlg-body">
+    <p style="margin-top:0">PDF dari SoalQu memuat tulisan kecil <i>“Dibuat dengan SoalQu by Ibnul Fadani”</i> di kaki halaman. Dengan kode lisensi, tulisan itu hilang.</p>
+    <div id="licStatus" class="license-box" style="margin-bottom:.8rem"></div>
+    <label class="field"><span>Kode lisensi</span><textarea class="input" id="licCode" rows="3" placeholder="SQ1.xxxxx.xxxxx" spellcheck="false" style="font-family:ui-monospace,monospace;font-size:.82rem"></textarea></label>
+  </div>
+  <div class="dlg-foot">
+    <a class="btn btn-sm btn-pencil" id="licBuy" target="_blank" rel="noopener">Beli lisensi</a>
+    <span class="spacer"></span>
+    <button class="btn btn-sm btn-ghost btn-danger" id="licRemove" hidden>Lepas lisensi</button>
+    <button class="btn btn-sm btn-primary" id="licApply">Aktifkan</button>
+  </div>
+</div></dialog>
+
+<!-- DIALOG: PRODUK -->
+<dialog id="dlgShop"><div class="dlg">
+  <div class="dlg-head"><h2>Produk Ibnul Fadani untuk guru</h2><button class="btn btn-icon btn-ghost" data-close aria-label="Tutup"><svg data-ic="x"></svg></button></div>
+  <div class="dlg-body"><div class="shop" id="shopList"></div>
+    <div class="support" id="supportBox"></div></div>
+</div></dialog>
+
+<input type="file" id="fileImport" accept=".soalqu,.json,application/json" multiple hidden>
+<input type="file" id="fileLogo" accept="image/*" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="print-root"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/render.js"></script>
+<script src="assets/js/contoh.js"></script>
+<script src="assets/js/pdf.js"></script>
+<script src="assets/js/editor.js"></script>
+<script src="assets/js/pwa.js"></script>
+</body>
+</html>

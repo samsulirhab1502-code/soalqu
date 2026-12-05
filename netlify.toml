@@ -1,0 +1,14 @@
+# SoalQu: situs statis, tanpa build step
+[build]
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/lisensi.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

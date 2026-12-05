@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pembuat Kode Lisensi — SoalQu (khusus pemilik)</title>
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  body { padding: 2rem 0 4rem; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.3rem 1.4rem; margin-bottom: 1.2rem; }
+  .card h2 { margin: 0 0 .3rem; font-size: 1.1rem; }
+  .mono, textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; }
+  .out { background: #f6f5f1; border: 1px solid var(--line); border-radius: 9px; padding: .7rem .8rem; white-space: pre-wrap; word-break: break-all; min-height: 2.6em; }
+  .warn { background: var(--pencil-soft); border: 1px solid #f0dca8; color: #5c4307; padding: .8rem 1rem; border-radius: 10px; font-size: .9rem; }
+  .flex { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body>
+<div class="wrap" style="max-width:820px">
+  <a class="brand" href="./"><img class="brand-mark" src="assets/img/icon.svg" alt="">SoalQu <small>pembuat kode lisensi</small></a>
+  <h1 style="font-size:1.6rem;letter-spacing:-.02em;margin:1.2rem 0 .4rem">Pembuat kode lisensi</h1>
+  <p class="hint" style="font-size:.92rem">Halaman ini khusus untuk Anda sebagai pemilik. Semua proses terjadi di browser ini, tidak ada yang dikirim ke internet. Halaman ini tidak ditautkan dari menu mana pun dan diberi tanda <i>noindex</i>, tapi tetap bisa dibuka siapa saja yang tahu alamatnya. Itu aman, karena tanpa <b>kunci privat</b> orang lain tidak bisa membuat kode yang sah.</p>
+
+  <div class="warn" style="margin:1rem 0 1.4rem">Simpan kunci privat di tempat aman (misalnya catatan pribadi atau pengelola kata sandi). Jangan pernah menaruhnya di file website atau di GitHub.</div>
+
+  <div class="card">
+    <h2>1. Kunci privat</h2>
+    <p class="hint">Tempel kunci privat (format JSON) yang Anda simpan. Belum punya, atau ingin mengganti semua kunci? Buat pasangan kunci baru di bagian 3.</p>
+    <textarea class="input mono" id="priv" rows="4" placeholder='{"kty":"EC","crv":"P-256","x":"...","y":"...","d":"..."}' spellcheck="false"></textarea>
+    <div class="flex" style="margin-top:.6rem">
+      <label class="check"><input type="checkbox" id="ingat"> Ingat di browser ini</label>
+      <span class="hint" id="privStatus" style="margin:0"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Buat kode lisensi</h2>
+    <div class="row">
+      <label class="field"><span>Nama pembeli (tampil saat lisensi aktif)</span><input type="text" id="nama" placeholder="Contoh: Ust. Ahmad / SDN 1 Sukamaju"></label>
+      <label class="field"><span>Berlaku sampai (kosongkan = selamanya)</span><input type="date" id="exp" class="input"></label>
+    </div>
+    <div class="flex"><button class="btn btn-primary" id="buat">Buat kode</button><button class="btn" id="salin" disabled>Salin</button></div>
+    <div class="out mono" id="hasil" style="margin-top:.8rem"></div>
+
+    <details class="more" style="margin-top:1rem"><summary>Buat banyak sekaligus</summary>
+      <p class="hint">Satu nama per baris. Tanggal berlaku mengikuti isian di atas. Hasilnya bisa disalin ke spreadsheet.</p>
+      <textarea class="input" id="banyak" rows="5" placeholder="Pembeli 1&#10;Pembeli 2"></textarea>
+      <div class="flex" style="margin-top:.5rem"><button class="btn" id="buatBanyak">Buat semua</button><button class="btn" id="unduhCsv" disabled>Unduh CSV</button></div>
+      <div class="out mono" id="hasilBanyak" style="margin-top:.6rem;max-height:260px;overflow:auto"></div>
+    </details>
+
+    <details class="more" style="margin-top:1rem"><summary>Cek sebuah kode</summary>
+      <textarea class="input mono" id="cekKode" rows="2" style="margin-top:.4rem"></textarea>
+      <div class="flex" style="margin-top:.5rem"><button class="btn" id="cek">Cek</button><span id="cekHasil" class="hint" style="margin:0"></span></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>3. Buat pasangan kunci baru <span class="pill pill-pencil">jarang diperlukan</span></h2>
+    <p class="hint">Lakukan sekali saja di awal, atau bila kunci privat Anda bocor. Setelah mengganti kunci publik di <b>assets/js/config.js</b>, <b>semua kode lisensi lama tidak berlaku lagi</b>.</p>
+    <button class="btn" id="genKey">Buat pasangan kunci baru</button>
+    <div id="keyOut" hidden style="margin-top:.8rem">
+      <div class="label">Kunci PUBLIK → tempel ke <code>CONFIG.lisensi.publicKey</code> di assets/js/config.js</div>
+      <div class="out mono" id="pubOut" style="margin:.3rem 0 .8rem"></div>
+      <div class="label">Kunci PRIVAT → simpan baik-baik, JANGAN dipublikasikan</div>
+      <div class="out mono" id="privOut" style="margin-top:.3rem"></div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const KEY = "soalqu.owner.priv";
+  const priv = $("#priv");
+  priv.value = localStorage.getItem(KEY) || "";
+  $("#ingat").checked = !!priv.value;
+
+  async function ambilPriv() {
+    let jwk;
+    try { jwk = JSON.parse(priv.value.trim()); } catch { throw new Error("Kunci privat bukan JSON yang valid."); }
+    if (!jwk.d) throw new Error("Itu bukan kunci privat (tidak ada bagian \"d\").");
+    const pub = window.CONFIG.lisensi.publicKey;
+    if (jwk.x !== pub.x || jwk.y !== pub.y) $("#privStatus").textContent = "⚠ Kunci ini tidak cocok dengan kunci publik di config.js. Kode yang dibuat tidak akan diterima website.";
+    else $("#privStatus").textContent = "✓ Cocok dengan kunci publik di config.js.";
+    if ($("#ingat").checked) localStorage.setItem(KEY, priv.value.trim()); else localStorage.removeItem(KEY);
+    return jwk;
+  }
+  priv.addEventListener("change", () => ambilPriv().catch((e) => ($("#privStatus").textContent = e.message)));
+  $("#ingat").addEventListener("change", () => { if (!$("#ingat").checked) localStorage.removeItem(KEY); else if (priv.value.trim()) localStorage.setItem(KEY, priv.value.trim()); });
+  if (priv.value) ambilPriv().catch(() => {});
+
+  $("#buat").onclick = async () => {
+    try {
+      const nama = $("#nama").value.trim(); if (!nama) return alert("Isi nama pembeli.");
+      const kode = await SQ.buatLisensi(await ambilPriv(), nama, $("#exp").value);
+      $("#hasil").textContent = kode; $("#salin").disabled = false;
+    } catch (e) { $("#hasil").textContent = "Gagal: " + e.message; }
+  };
+  $("#salin").onclick = () => navigator.clipboard.writeText($("#hasil").textContent).then(() => ($("#salin").textContent = "Tersalin ✓"));
+
+  let csv = "";
+  $("#buatBanyak").onclick = async () => {
+    try {
+      const jwk = await ambilPriv();
+      const nama = $("#banyak").value.split("\n").map((s) => s.trim()).filter(Boolean);
+      const rows = [];
+      for (const n of nama) rows.push([n, await SQ.buatLisensi(jwk, n, $("#exp").value)]);
+      $("#hasilBanyak").textContent = rows.map((r) => r.join("\t")).join("\n");
+      csv = "nama,kode,berlaku_sampai\n" + rows.map(([n, k]) => `"${n.replace(/"/g, '""')}",${k},${$("#exp").value || "selamanya"}`).join("\n");
+      $("#unduhCsv").disabled = !rows.length;
+    } catch (e) { $("#hasilBanyak").textContent = "Gagal: " + e.message; }
+  };
+  $("#unduhCsv").onclick = () => {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "lisensi-soalqu.csv"; a.click();
+  };
+  $("#cek").onclick = async () => {
+    const r = await SQ.cekLisensi($("#cekKode").value);
+    $("#cekHasil").textContent = r.ok ? `✓ Sah: ${r.nama}${r.exp ? " (s.d. " + r.exp + ")" : " (selamanya)"}` : "✗ " + r.alasan;
+  };
+  $("#genKey").onclick = async () => {
+    if (!confirm("Membuat kunci baru. Jika Anda memasang kunci publik baru, semua kode lisensi lama tidak berlaku. Lanjutkan?")) return;
+    const k = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const pub = await crypto.subtle.exportKey("jwk", k.publicKey), pv = await crypto.subtle.exportKey("jwk", k.privateKey);
+    $("#pubOut").textContent = `publicKey: { kty: "EC", crv: "P-256",\n  x: "${pub.x}",\n  y: "${pub.y}" },`;
+    $("#privOut").textContent = JSON.stringify({ kty: "EC", crv: "P-256", x: pv.x, y: pv.y, d: pv.d });
+    $("#keyOut").hidden = false;
+  };
+})();
+</script>
+</body>
+</html>
